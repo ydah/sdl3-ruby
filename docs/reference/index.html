@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | sdl3</title>
+  <meta name="description" content="Ruby FFI bindings for SDL3 (Simple DirectMedia Layer 3).">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">sdl3</a>
+    <a href="https://github.com/ydah/sdl3-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#requirements">Requirements</a>
+<a class="sub" href="#requirements-1">Installing SDL3</a>
+<a href="#usage">Usage</a>
+<a class="sub" href="#usage-1">High-Level API</a>
+<a class="sub" href="#usage-2">Low-Level API</a>
+<a class="sub" href="#usage-3">Keyboard and Mouse Input</a>
+<a class="sub" href="#usage-4">Gamepad Input</a>
+<a href="#api-coverage">API Coverage</a>
+<a href="#see-also">See Also</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/sdl3-ruby#readme">sdl3 README on main</a>. Check the <a href="https://rubygems.org/gems/sdl3">published version</a> for release availability.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Ruby &gt;= 3.1.0</li>
+<li>SDL3 library installed on your system</li>
+</ul>
+<h3 id="requirements-1">Installing SDL3</h3>
+<p>macOS (Homebrew):</p>
+<pre><code class="language-bash">brew install sdl3
+</code></pre>
+<p>Ubuntu/Debian:</p>
+<pre><code class="language-bash"># SDL3 may need to be built from source or installed from a PPA
+# Check https://github.com/libsdl-org/SDL for instructions
+</code></pre>
+<p>Windows:</p>
+<p>Download SDL3 from https://github.com/libsdl-org/SDL/releases and add to your PATH.</p>
+<h2 id="usage">Usage</h2>
+<h3 id="usage-1">High-Level API</h3>
+<p>The high-level API provides idiomatic Ruby wrappers with automatic resource management:</p>
+<pre><code class="language-ruby">require 'sdl3'
+
+SDL3.init(SDL3::INIT_VIDEO)
+
+SDL3::Window.open(&quot;Hello SDL3!&quot;, 800, 600) do |window|
+  SDL3::Renderer.create(window) do |renderer|
+    running = true
+
+    while running
+      SDL3::Event.each do |event|
+        running = false if event.quit?
+      end
+
+      renderer.draw_color = [30, 30, 30, 255]
+      renderer.clear
+
+      renderer.draw_color = [255, 100, 100, 255]
+      renderer.fill_rect(100, 100, 50, 50)
+
+      renderer.present
+
+      SDL3::Raw.SDL_Delay(16)
+    end
+  end
+end
+
+SDL3.quit
+</code></pre>
+<h3 id="usage-2">Low-Level API</h3>
+<p>For direct access to SDL3 functions, use the <code>SDL3::Raw</code> module:</p>
+<pre><code class="language-ruby">require 'sdl3'
+
+SDL3::Raw.SDL_Init(SDL3::Raw::SDL_INIT_VIDEO)
+
+window = SDL3::Raw.SDL_CreateWindow(&quot;Low-level Example&quot;, 800, 600, 0)
+renderer = SDL3::Raw.SDL_CreateRenderer(window, nil)
+
+# ... your code ...
+
+SDL3::Raw.SDL_DestroyRenderer(renderer)
+SDL3::Raw.SDL_DestroyWindow(window)
+SDL3::Raw.SDL_Quit
+</code></pre>
+<h3 id="usage-3">Keyboard and Mouse Input</h3>
+<pre><code class="language-ruby">SDL3::Event.each do |event|
+  case
+  when event.quit?
+    running = false
+  when event.key_down?
+    puts &quot;Key pressed: #{event.key_scancode}&quot;
+  when event.mouse_button_down?
+    puts &quot;Mouse clicked at: #{event.mouse_x}, #{event.mouse_y}&quot;
+  end
+end
+</code></pre>
+<h3 id="usage-4">Gamepad Input</h3>
+<pre><code class="language-ruby">SDL3.init(SDL3::INIT_VIDEO | SDL3::INIT_GAMEPAD)
+
+if SDL3::Gamepad.available?
+  gamepad_list = SDL3::Gamepad.list
+
+  SDL3::Gamepad.open(gamepad_list.first) do |gamepad|
+    puts &quot;Gamepad: #{gamepad.name}&quot;
+
+    left_x = gamepad.axis(:SDL_GAMEPAD_AXIS_LEFTX)
+    a_button = gamepad.button?(:SDL_GAMEPAD_BUTTON_SOUTH)
+
+    gamepad.rumble(0xFFFF, 0xFFFF, 500)
+  end
+end
+</code></pre>
+<h2 id="api-coverage">API Coverage</h2>
+<p>This gem provides bindings for all SDL3 subsystems:</p>
+<ul>
+<li>Video - Window, display, and OpenGL/Vulkan/Metal context management</li>
+<li>Render - 2D hardware-accelerated rendering</li>
+<li>Audio - Audio playback and recording</li>
+<li>Input - Keyboard, mouse, joystick, gamepad, touch, pen, and sensor</li>
+<li>Events - Event handling</li>
+<li>Haptic - Force feedback</li>
+<li>GPU - Low-level GPU/3D rendering</li>
+<li>Timer - Timer and performance counter</li>
+<li>Filesystem - File and directory operations</li>
+<li>Clipboard - Clipboard access</li>
+<li>Camera - Camera capture</li>
+<li>HID - Human Interface Device access</li>
+</ul>
+<h2 id="see-also">See Also</h2>
+<ul>
+<li><a href="https://wiki.libsdl.org/SDL3/">SDL3 Documentation</a></li>
+<li><a href="https://wiki.libsdl.org/SDL3/APIByCategory">SDL3 API Reference</a></li>
+<li><a href="https://github.com/ffi/ffi">Ruby FFI</a></li>
+</ul>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/sdl3">RubyGems</a>
+  <a href="https://github.com/ydah/sdl3-ruby#readme">README</a>
+  <a href="https://github.com/ydah/sdl3-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>
